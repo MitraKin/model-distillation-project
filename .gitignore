@@ -1,0 +1,119 @@
+# Model Distillation Pipeline - .gitignore
+
+# ============================================
+# Python
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# ============================================
+# IDE / Editor
+# ============================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# ============================================
+# Jupyter Notebooks
+# ============================================
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ============================================
+# Testing
+# ============================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ============================================
+# ML / Data Science
+# ============================================
+# Models (large files)
+models/teacher/
+models/student/
+*.onnx
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Data
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Logs
+logs/
+*.log
+
+# Reports (generated)
+reports/*.json
+reports/*.png
+reports/*.pdf
+
+# ============================================
+# Docker
+# ============================================
+*.tar
+docker-compose.override.yml
+
+# ============================================
+# OS
+# ============================================
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+
+# ============================================
+# Secrets / Config
+# ============================================
+.env
+.env.local
+*.pem
+*.key
+secrets/
+
+# ============================================
+# Misc
+# ============================================
+*.cache
+.cache/
+.huggingface/

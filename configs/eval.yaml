@@ -1,0 +1,23 @@
+# Evaluation Configuration
+teacher:
+  model_path: "models/teacher"
+
+student:
+  model_path: "models/student"
+
+data:
+  dataset: "sst2"
+  max_length: 128
+  test_split: "validation"  # SST-2 uses validation as test
+
+evaluation:
+  batch_size: 64
+  num_warmup_runs: 10
+  num_benchmark_runs: 100
+
+output:
+  report_dir: "reports"
+
+mlflow:
+  experiment_name: "model-evaluation"
+  tracking_uri: "mlruns"

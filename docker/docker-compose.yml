@@ -1,0 +1,99 @@
+# Model Distillation Pipeline - Docker Compose
+# Includes API service and MLflow tracking server
+
+version: '3.8'
+
+services:
+  # ==========================================
+  # API Service - FastAPI Inference Server
+  # ==========================================
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: distillation-api
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=/app/models/student
+      - ONNX_PATH=/app/models/student/student.onnx
+      - USE_ONNX=${USE_ONNX:-false}
+      - MAX_LENGTH=128
+      - DEVICE=cpu
+    volumes:
+      - ../models:/app/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - distillation-network
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+
+  # ==========================================
+  # MLflow Tracking Server
+  # ==========================================
+  mlflow:
+    image: python:3.10-slim
+    container_name: distillation-mlflow
+    ports:
+      - "5000:5000"
+    command: >
+      bash -c "pip install mlflow && 
+               mlflow server 
+               --host 0.0.0.0 
+               --port 5000 
+               --backend-store-uri sqlite:///mlflow.db 
+               --default-artifact-root /mlflow/artifacts"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - distillation-network
+
+  # ==========================================
+  # ONNX Runtime API (Alternative)
+  # ==========================================
+  api-onnx:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: distillation-api-onnx
+    profiles:
+      - onnx  # Only start with --profile onnx
+    ports:
+      - "8001:8000"
+    environment:
+      - MODEL_PATH=/app/models/student
+      - ONNX_PATH=/app/models/student/student.onnx
+      - USE_ONNX=true
+      - MAX_LENGTH=128
+      - DEVICE=cpu
+    volumes:
+      - ../models:/app/models:ro
+    restart: unless-stopped
+    networks:
+      - distillation-network
+
+networks:
+  distillation-network:
+    driver: bridge
+
+volumes:
+  mlflow-data:
+    driver: local

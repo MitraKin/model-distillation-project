@@ -1,0 +1,28 @@
+# Teacher Training Configuration
+model:
+  name: "bert-base-uncased"
+  num_labels: 2
+
+data:
+  dataset: "sst2"
+  max_length: 128
+  train_split: "train"
+  val_split: "validation"
+
+training:
+  batch_size: 32
+  learning_rate: 0.00002
+  epochs: 3
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  gradient_accumulation_steps: 1
+  fp16: true
+  seed: 42
+
+output:
+  model_dir: "models/teacher"
+  logging_dir: "logs/teacher"
+
+mlflow:
+  experiment_name: "teacher-training"
+  tracking_uri: "mlruns"
